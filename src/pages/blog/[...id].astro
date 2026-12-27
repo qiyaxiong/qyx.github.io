@@ -1,6 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro'
-import { render, type CollectionEntry } from 'astro:content'
+import { render, type CollectionEntry, type RenderResult } from 'astro:content'
 import {
   getBlogCollection,
   sortMDByDate,
@@ -102,7 +102,12 @@ async function renderNotionMarkdown(markdown: string): Promise<{
   }
 }
 
-const { id } = Astro.params
+interface Props {
+  id?: string
+  markdown?: string
+}
+
+const { id = Astro.params.id, markdown: staticMarkdown } = Astro.props as Props
 
 const allPosts = sortMDByDate(await getBlogCollection())
 
@@ -119,14 +124,14 @@ function isNotionPostEntry(
 }
 
 let html = ''
-let Content: any
+let Content: RenderResult['Content'] | undefined
 let headings: MarkdownHeading[] = []
 let remarkPluginFrontmatter: Record<string, unknown> = {}
 let renderedPost: BlogCollectionEntry = post
 let renderedPosts: BlogCollectionEntry[] = allPosts
 
 if (isNotionPostEntry(post)) {
-  const markdown = await getNotionPageContent(post.sourcePageId)
+  const markdown = staticMarkdown ?? (await getNotionPageContent(post.sourcePageId))
   const rendered = await renderNotionMarkdown(markdown)
   const description = post.data.description || getDescriptionFromMarkdown(markdown, post.data.title)
 
@@ -149,11 +154,6 @@ if (isNotionPostEntry(post)) {
 }
 ---
 
-<PostLayout
-  post={renderedPost as any}
-  posts={renderedPosts as any}
-  {headings}
-  {remarkPluginFrontmatter}
->
+<PostLayout post={renderedPost} posts={renderedPosts} {headings} {remarkPluginFrontmatter}>
   {Content ? <Content /> : <Fragment set:html={html} />}
 </PostLayout>

@@ -1,19 +1,18 @@
 ---
 import type { MarkdownHeading } from 'astro'
-import type { CollectionEntry } from 'astro:content'
 
 // Plugin styles
 import 'katex/dist/katex.min.css'
 
+import PageLayout from '@/layouts/ContentLayout.astro'
 import { Comment, MediumZoom } from '@/components/advanced'
 import { ArticleBottom, Copyright, Hero, TOC } from '@/components/pages'
-import PageLayout from '@/layouts/ContentLayout.astro'
+import type { BlogCollectionEntry } from '@/utils/server'
 import { integ } from '@/site-config'
-import type { BlogPostEntry } from '@/utils/server'
 
 interface Props {
-  post: CollectionEntry<'blog'> | CollectionEntry<'blogEn'> | BlogPostEntry
-  posts: CollectionEntry<'blog'>[] | CollectionEntry<'blogEn'>[] | BlogPostEntry[]
+  post: BlogCollectionEntry
+  posts: BlogCollectionEntry[]
   headings: MarkdownHeading[]
   remarkPluginFrontmatter: Record<string, unknown>
 }

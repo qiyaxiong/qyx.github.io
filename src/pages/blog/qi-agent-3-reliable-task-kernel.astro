@@ -1,0 +1,12 @@
+---
+import { getQiAgentGuide } from '@/lib/qi-agent-guide'
+
+import BlogPost from './[...id].astro'
+
+export const prerender = true
+
+const guide = await getQiAgentGuide()
+if (!guide) return Astro.redirect('/404')
+---
+
+<BlogPost id={guide.id} markdown={guide.markdown} />
